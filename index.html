@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#18202b">
+  <meta name="description" content="A personal photo calendar for your memories, notes and events.">
+  <title>My Memories Calendar</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="photo-shade"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✦</span><div><strong>My Memories</strong><small>YOUR PERSONAL CALENDAR</small></div></div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙</button>
+  </header>
+
+  <main class="app-shell">
+    <section class="hero glass">
+      <div class="hero-copy">
+        <p class="eyebrow" id="todayLabel">YOUR DAYS, YOUR MEMORIES</p>
+        <h1 id="monthTitle">December <span>2026</span></h1>
+        <p class="subline" id="todayText">Make every day meaningful.</p>
+      </div>
+      <div class="month-actions">
+        <button class="round-btn" id="prevMonth" aria-label="Previous month">‹</button>
+        <button class="round-btn" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+    </section>
+
+    <section class="calendar-card glass" aria-label="Monthly calendar">
+      <div class="calendar-toolbar">
+        <span class="section-label">MONTHLY OVERVIEW</span>
+        <button class="text-btn" id="todayBtn">Today ↗</button>
+      </div>
+      <div class="weekdays" aria-hidden="true">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="legend"><span><i class="dot today-dot"></i> Today</span><span><i class="dot event-dot"></i> Has an event</span><span><i class="dot note-dot"></i> Has a note</span></div>
+    </section>
+
+    <section class="detail-card glass" id="detailCard">
+      <div class="detail-heading">
+        <div><p class="section-label">YOUR SELECTED DAY</p><h2 id="selectedDateTitle">Choose a date</h2></div>
+        <button class="primary-btn compact" id="addEventBtn">＋ Add</button>
+      </div>
+      <div id="dayContent" class="day-content"><p class="empty-state">Tap a date to add a memory, note or event.</p></div>
+    </section>
+
+    <section class="quick-actions">
+      <button class="action-card glass" id="photoBtn"><span class="action-icon">▧</span><span><b>Change photo</b><small>Choose from gallery</small></span><span class="chevron">›</span></button>
+      <button class="action-card glass" id="exportBtn"><span class="action-icon">⇩</span><span><b>Backup calendar</b><small>Export your events & notes</small></span><span class="chevron">›</span></button>
+    </section>
+    <input type="file" id="photoInput" accept="image/*" hidden>
+    <input type="file" id="importInput" accept="application/json,.json" hidden>
+  </main>
+
+  <nav class="bottom-nav glass">
+    <button class="nav-item active" id="calendarNav"><span>▦</span><small>Calendar</small></button>
+    <button class="nav-item" id="photoNav"><span>▧</span><small>Wallpaper</small></button>
+    <button class="nav-item" id="backupNav"><span>⇧</span><small>Backup</small></button>
+  </nav>
+
+  <dialog id="eventDialog" class="modal">
+    <form id="eventForm" method="dialog">
+      <div class="modal-head"><div><p class="section-label">MAKE A MEMORY</p><h2 id="dialogTitle">Add to your day</h2></div><button type="button" class="close-btn" data-close="eventDialog">×</button></div>
+      <label>Title<input id="eventName" maxlength="80" placeholder="e.g. Birthday, exam, special day" required></label>
+      <label>Type<select id="eventType"><option value="event">Event</option><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="note">Note</option></select></label>
+      <label>Details<textarea id="eventDetails" rows="3" maxlength="1000" placeholder="Write a little note..."></textarea></label>
+      <div class="modal-actions"><button type="button" class="secondary-btn" data-close="eventDialog">Cancel</button><button class="primary-btn" id="saveEventBtn" type="submit">Save memory</button></div>
+      <p class="privacy-note">Saved only in this browser on this device.</p>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal">
+    <div class="modal-head"><div><p class="section-label">MAKE IT YOURS</p><h2>Appearance</h2></div><button class="close-btn" data-close="settingsDialog">×</button></div>
+    <label>Photo brightness <input type="range" id="brightnessRange" min="25" max="100" value="65"></label>
+    <label>Glass effect <select id="glassStyle"><option value="soft">Soft glass</option><option value="strong">More transparent</option><option value="solid">More readable</option></select></label>
+    <label>Accent colour <select id="accentSelect"><option value="lavender">Lavender</option><option value="mint">Mint</option><option value="rose">Rose</option><option value="gold">Warm gold</option></select></label>
+    <div class="modal-actions"><button class="primary-btn" id="doneSettings">Done</button></div>
+    <p class="privacy-note">Your settings are saved automatically.</p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
