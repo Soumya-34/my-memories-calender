@@ -8,7 +8,7 @@ let data = loadData();
 
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function loadData(){try{return {...{entries:{},wallpaper:"",brightness:65,glass:"soft",accent:"lavender"},...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){return {entries:{},wallpaper:"",brightness:65,glass:"soft",accent:"lavender"}}}
-function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){toast("Storage is full. Try a smaller photo or export a backup.");}}
+function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));return true}catch(e){return false}}
 function monthName(y,m){return new Date(y,m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"})}
 function friendlyDate(key){const [y,m,d]=key.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 function entriesFor(key){return data.entries[key]||[]}
@@ -54,12 +54,39 @@ function applySettings(){
   $("brightnessRange").value=data.brightness;$("glassStyle").value=data.glass;$("accentSelect").value=data.accent;
 }
 function handlePhoto(file){
-  if(!file)return;if(!file.type.startsWith("image/")){toast("Please choose an image.");return}
-  const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{
-    const max=1800,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
-    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-    data.wallpaper=canvas.toDataURL("image/jpeg",.82);saveData();applySettings();toast("Your photo is now the calendar background.");
-  };img.onerror=()=>toast("Could not open that image.");img.src=reader.result};reader.readAsDataURL(file);
+  if(!file)return;
+  if(!file.type.startsWith("image/")){toast("Please choose an image.");return}
+  const previousWallpaper=data.wallpaper;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const makePhoto=(max,quality)=>{
+        const scale=Math.min(1,max/Math.max(img.width,img.height));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        return canvas.toDataURL("image/jpeg",quality);
+      };
+      data.wallpaper=makePhoto(1400,.7);
+      if(!saveData()){
+        data.wallpaper=makePhoto(900,.55);
+        if(!saveData()){
+          data.wallpaper=previousWallpaper;
+          applySettings();
+          toast("Photo could not be saved. Try a smaller image or export a backup.");
+          return;
+        }
+      }
+      applySettings();
+      toast("Your photo is now the calendar background.");
+    };
+    img.onerror=()=>toast("Could not open that image.");
+    img.src=reader.result;
+  };
+  reader.onerror=()=>toast("Could not read that photo. Please try another image.");
+  reader.readAsDataURL(file);
 }
 function exportBackup(){
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -76,15 +103,13 @@ $("eventForm").addEventListener("submit",e=>{e.preventDefault();const title=$("e
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).close()));
 $("photoBtn").addEventListener("click",()=>$("photoInput").click());$("photoNav").addEventListener("click",()=>$("photoInput").click());
 $("photoInput").addEventListener("change",e=>{handlePhoto(e.target.files[0]);e.target.value=""});
-$("exportBtn").addEventListener("click",exportBackup);$("backupNav").addEventListener("click",exportBackup);
+$("exportBtn").addEventListener("click",exportBackup);$("backupNav").addEventListener("click",exportBackup);$("importBtn").addEventListener("click",()=>$("importInput").click());
 $("calendarNav").addEventListener("click",()=>{window.scrollTo({top:0,behavior:"smooth"});$("calendarNav").classList.add("active")});
 $("settingsBtn").addEventListener("click",()=>$("settingsDialog").showModal());
 $("doneSettings").addEventListener("click",()=>$("settingsDialog").close());
 $("brightnessRange").addEventListener("input",e=>{data.brightness=Number(e.target.value);applySettings();saveData()});
 $("glassStyle").addEventListener("change",e=>{data.glass=e.target.value;applySettings();saveData()});
 $("accentSelect").addEventListener("change",e=>{data.accent=e.target.value;applySettings();saveData()});
-$("exportBtn").addEventListener("contextmenu",e=>{e.preventDefault();$("importInput").click()});
-$("backupNav").addEventListener("contextmenu",e=>{e.preventDefault();$("importInput").click()});
 $("importInput").addEventListener("change",e=>{importBackup(e.target.files[0]);e.target.value=""});
 applySettings();render();
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}

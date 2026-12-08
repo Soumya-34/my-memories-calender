@@ -32,7 +32,7 @@ TEST ON YOUR PHONE
 
 BACKUP / RESTORE
 - Tap Backup calendar to download my-memories-calendar-backup.json.
-- To restore, on the app page use the browser's file picker only after adding an import control, or use the Backup button's long-press/right-click import shortcut where supported. (For a reliable import button, ask ChatGPT to add one in the next version.)
+- Tap Restore backup and choose your previously downloaded JSON backup file.
 - Keep a copy of the JSON file somewhere safe.
 
 NO-COST NOTE

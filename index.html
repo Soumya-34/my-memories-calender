@@ -8,6 +8,8 @@
   <title>My Memories Calendar</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -53,6 +55,7 @@
     <section class="quick-actions">
       <button class="action-card glass" id="photoBtn"><span class="action-icon">▧</span><span><b>Change photo</b><small>Choose from gallery</small></span><span class="chevron">›</span></button>
       <button class="action-card glass" id="exportBtn"><span class="action-icon">⇩</span><span><b>Backup calendar</b><small>Export your events & notes</small></span><span class="chevron">›</span></button>
+      <button class="action-card glass" id="importBtn"><span class="action-icon">⇧</span><span><b>Restore backup</b><small>Import a saved backup file</small></span><span class="chevron">›</span></button>
     </section>
     <input type="file" id="photoInput" accept="image/*" hidden>
     <input type="file" id="importInput" accept="application/json,.json" hidden>
